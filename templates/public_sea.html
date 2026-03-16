@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}公海列表 - CRM 系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="bi bi-globe"></i> 公海列表</h4>
+    <a href="{{ url_for('opportunities') }}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> 返回我的机会
+    </a>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> 公海中的机会超过2分钟没有跟进记录，会自动从"我的机会"掉落。任何人都可以认领。
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="搜索机会名称..." value="{{ search }}">
+            </div>
+            <div class="col-md-4">
+                <select name="stage" class="form-select">
+                    <option value="">全部阶段</option>
+                    {% for stage in stages %}
+                    <option value="{{ stage }}" {% if stage_filter == stage %}selected{% endif %}>{{ stage }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> 搜索
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>机会名称</th>
+                        <th>客户名称</th>
+                        <th>金额（元）</th>
+                        <th>阶段</th>
+                        <th>原负责人</th>
+                        <th>掉落时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for opp in opportunities %}
+                    <tr>
+                        <td>{{ opp.id }}</td>
+                        <td>
+                            <a href="{{ url_for('opportunity_detail', id=opp.id) }}" class="text-decoration-none">
+                                {{ opp.name }}
+                            </a>
+                        </td>
+                        <td>{{ opp.customer_name }}</td>
+                        <td>{{ '%.2f'|format(opp.amount) if opp.amount else '-' }}</td>
+                        <td>
+                            {% if opp.stage == '已赢单' %}
+                            <span class="badge bg-success">{{ opp.stage }}</span>
+                            {% elif opp.stage == '已输单' %}
+                            <span class="badge bg-danger">{{ opp.stage }}</span>
+                            {% else %}
+                            <span class="badge bg-primary">{{ opp.stage }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ opp.owner }}</td>
+                        <td>{{ opp.public_time.strftime('%Y-%m-%d %H:%M') if opp.public_time else '-' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('claim_opportunity', id=opp.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-hand-thumbs-up"></i> 认领
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox"></i> 公海为空
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
